@@ -57,6 +57,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', nextTheme);
             localStorage.setItem('theme', nextTheme);
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) themeColor.setAttribute('content', nextTheme === 'dark' ? '#0a0b0d' : '#fbfbf9');
         });
     }
 });
