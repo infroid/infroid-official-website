@@ -82,7 +82,7 @@ The stewardship story exists to protect Infroid's ability to follow its product 
 
 - HTML5, CSS3, vanilla JavaScript.
 - No build step or package manager.
-- Google Fonts is the only external front-end dependency.
+- Google Fonts (Inter, JetBrains Mono, Noto Sans Devanagari) is the only external front-end dependency.
 - GitHub Pages deploys `master`.
 
 ## Brand and Content Rules
@@ -133,14 +133,27 @@ For cross-product systems:
 - do not imply unrestricted shared databases or automatic vault access;
 - do not force ContextHub vocabulary onto health or food products.
 
+## Visual Identity
+
+The look follows the Infroid brand kit: paper, stone and ink with one blue accent.
+
+- Palette: paper `#FBFBF9`, warm stone `#F2F2ED`, ink `#0A0B0D`, slate `#47525E`, brand blue `#1D9BF0` (fills and bars), link blue `#1170AB` (text, for contrast).
+- Type: Inter for headings and body, JetBrains Mono for labels, nav, buttons and URLs. Noto Sans Devanagari is loaded for the seal glyph only.
+- Structure: 1px ink hairlines separate sections, paper and stone alternate, and a short blue bar sits on a seam (hero, product strip, footer, page heroes, cards on hover).
+- Seal: the scalloped `इं` medallion is an inline SVG `<symbol id="infroid-seal">` at the top of every page's `<body>`. Use `<svg class="seal"><use href="#infroid-seal"></use></svg>`.
+- Home hero: paper left, stone grid with glass planes right (inline SVG, `assets/css/portfolio.css` `.hero-art`).
+- Brand overrides live in the "Infroid brand layer" at the end of `assets/css/portfolio.css`, which loads after `styles.css`.
+
 ## Theme System
 
-CSS custom properties are defined in `assets/css/styles.css` and overridden under `[data-theme="light"]`.
+CSS custom properties are defined in `assets/css/styles.css`. `:root` holds the light brand tokens and `[data-theme="dark"]` overrides them.
 
 Each page performs theme initialization inline in `<head>` before the main scripts load:
 
-1. use `localStorage.theme` when present;
-2. otherwise honor `prefers-color-scheme`.
+1. use `localStorage.theme` when it is `dark`;
+2. otherwise use light, the brand default (the system preference is not used).
+
+The product mock panels (`.mock-frame`, `.signal-panel`) stay dark in both themes.
 
 The nav theme toggle is handled by `assets/js/script.js`.
 
