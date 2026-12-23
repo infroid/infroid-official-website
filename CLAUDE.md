@@ -144,7 +144,7 @@ The look follows the Infroid brand kit: paper, stone and ink with one blue accen
 - Structure: 1px ink hairlines separate sections, paper and stone alternate, and a short blue bar sits on a seam (hero, product strip, footer, page heroes, cards on hover).
 - Seal: the scalloped `इं` medallion is an inline SVG `<symbol id="infroid-seal">` at the top of every page's `<body>`. Use `<svg class="seal"><use href="#infroid-seal"></use></svg>`.
 - Home opening: a scroll story in which a dot closes into a loop, gathers three rings and becomes the seal. The seal then grows until its black fills the screen and the products begin.
-- Home products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure. To add one, copy a slide, alternate `from-right` / `from-left`, add a rail button and a `STARTS` entry in `home.js`, and lengthen `.deck.is-live`.
+- Home products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure. To add one, copy a slide, alternate `from-right` / `from-left`, and add a button to `.deck-rail` (`home.js` counts the slides). Slides go full screen only when every product fits; on very short screens they stay in normal flow.
 - Home motion is progressive: without JavaScript or with reduced motion, the page is a normal scroll. Scrolling is never hijacked.
 - Interior heroes: paper left, seal on the stone grid right (`.hero-seal`). Lists use open hairline columns, not boxed cards ("Seal layer" at the end of `portfolio.css`).
 - Brand overrides live in the "Infroid brand layer" at the end of `assets/css/portfolio.css`, which loads after `styles.css`.

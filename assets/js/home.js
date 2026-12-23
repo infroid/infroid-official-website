@@ -28,7 +28,18 @@
         };
     };
 
-    const intro = deck.querySelector('.deck-intro');
+    const intro = deck.querySelector('.deck-intro'), deckStage = deck.querySelector('.deck-stage');
+
+    // Height of the screen with a phone's toolbar hidden ('lvh') or showing ('svh').
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;top:0;width:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const screenHeight = function (unit) {
+        probe.style.height = '100vh';
+        probe.style.height = '100' + unit; // ignored where the unit is unknown
+        return probe.offsetHeight;
+    };
+    let tall = innerHeight, live = false;
 
     /* ---------- Seal story ---------- */
     const chapters = Array.from(story.querySelectorAll('.chapter'));
@@ -82,20 +93,21 @@
         };
     });
     // Scroll distance, in screens from the moment the deck pins, at which each product takes over.
-    const STARTS = [0.55, 1.55, 2.55, 3.55];
+    const STARTS = slides.map(function (s, i) { return i + 0.55; }), LAST = slides.length;
     const slideAt = follower(0.3, 2);
     let index = 0;
 
     const pickSlide = function (u) {
         // A small dead band stops a slide flickering when the scroll rests on a boundary.
-        while (index < 4 && u > STARTS[index] + 0.03) index += 1;
+        while (index < LAST && u > STARTS[index] + 0.03) index += 1;
         while (index > 0 && u < STARTS[index - 1] - 0.03) index -= 1;
         // The next slide peeks in as its turn nears, so the page answers every scroll.
-        const near = index < 4 ? ramp(STARTS[index] - 0.2, STARTS[index] + 0.03, u) : 0;
+        const near = index < LAST ? ramp(STARTS[index] - 0.2, STARTS[index] + 0.03, u) : 0;
         return index + 0.03 * near;
     };
 
     const drawDeck = function () {
+        if (!live) return;
         const x = slideAt.x, wide = innerWidth > 820 ? 1 : 0.5;
         const place = function (k) { return clamp(x - k, 0, 1); };
         intro.style.transform = 'translate3d(' + -22 * place(0) + '%,0,0)';
@@ -110,7 +122,7 @@
             if (s.solved && arrive < 0.05) { s.solved = false; s.el.classList.remove('solved'); }
         });
         bar.style.transform = 'translateY(' + (1 - ramp(0.15, 0.8, x)) * 110 + '%)';
-        bar.style.setProperty('--p', clamp(x / 4, 0, 1));
+        bar.style.setProperty('--p', clamp(x / LAST, 0, 1));
         const now = Math.round(x) - 1;
         buttons.forEach(function (b, i) { b.setAttribute('aria-current', String(i === now)); });
     };
@@ -127,9 +139,8 @@
             if (r.top <= line) c = i + clamp((line - r.top) / r.height, 0, 1);
         });
         chapterAt.target = clamp(c - 0.5, 0, 4);
-        zoomAt.target = clamp(1 - (story.getBoundingClientRect().bottom - vh) / (vh * 1.1), 0, 1);
-        const top = deck.getBoundingClientRect().top;
-        slideAt.target = pickSlide(-top / vh);
+        zoomAt.target = clamp(1 - (story.getBoundingClientRect().bottom - tall) / (tall * 1.1), 0, 1);
+        slideAt.target = pickSlide(-deck.getBoundingClientRect().top / tall);
 
         const y = scrollY, immersed = zoomAt.target > 0.25 && deck.getBoundingClientRect().bottom > vh * 0.9;
         if (Math.abs(y - lastY) > 4) { nav.classList.toggle('tucked', immersed && y > lastY); lastY = y; }
@@ -154,29 +165,60 @@
         if (!raf) raf = requestAnimationFrame(tick);
     };
 
+    /* One product per screen only works when a whole product fits on the screen. Try the
+       full-size slides, then the compact ones, then leave the slides in normal flow. */
+    const fits = function (spare) {
+        const room = screenHeight('svh') - bar.offsetHeight - spare;
+        return slides.every(function (s) {
+            const tops = s.parts.map(function (p) { return p[0].offsetTop; });
+            const ends = s.parts.map(function (p) { return p[0].offsetTop + p[0].offsetHeight; });
+            return Math.max.apply(null, ends) - Math.min.apply(null, tops) <= room;
+        });
+    };
+    const layOut = function () {
+        deck.classList.add('is-live');
+        deck.classList.remove('is-compact');
+        live = fits(96);
+        if (!live) { deck.classList.add('is-compact'); live = fits(16); }
+        if (live) return;
+        deck.classList.remove('is-live', 'is-compact');
+        intro.style.transform = '';
+        slides.forEach(function (s) {
+            s.el.style.transform = '';
+            s.parts.forEach(function (p) { p[0].style.transform = ''; });
+        });
+    };
+
     const measure = function () {
+        tall = screenHeight('lvh');
+        layOut();
         // How much the seal must grow for its black to reach the furthest corner.
         const m = $('story-mark').getBoundingClientRect(), s = stage.getBoundingClientRect();
         const cx = m.left + m.width / 2, cy = m.top + m.height / 2 - s.top;
-        const reach = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+        const reach = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, tall - cy));
         zoomMax = reach / (m.width * 0.345 * 1.04) * 1.04;
         wake();
     };
 
     const goTo = function (i) {
         const top = deck.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + (STARTS[i] + 0.45) * innerHeight, behavior: 'smooth' });
+        scrollTo({ top: top + (STARTS[i] + 0.45) * tall, behavior: 'smooth' });
     };
     buttons.forEach(function (b, i) { b.addEventListener('click', function () { goTo(i); }); });
     // Tabbing into a slide that is off screen brings that slide in.
     slides.forEach(function (s, i) {
-        s.el.addEventListener('focusin', function (e) { if (index !== i + 1 && e.target.matches(':focus-visible')) goTo(i); });
+        s.el.addEventListener('focusin', function (e) { if (live && index !== i + 1 && e.target.matches(':focus-visible')) goTo(i); });
     });
 
+    // Without "overflow: clip" the browser may also scroll the stage sideways to a focused link.
+    deckStage.addEventListener('scroll', function (e) { e.target.scrollLeft = e.target.scrollTop = 0; }, true);
+
+    deck.style.setProperty('--slides', LAST);
     story.classList.add('is-live');
-    deck.classList.add('is-live');
+    deck.classList.add('is-behind');
     addEventListener('scroll', wake, { passive: true });
     addEventListener('resize', measure);
     addEventListener('load', measure);
+    if (document.fonts) document.fonts.ready.then(measure);
     measure();
 })();
