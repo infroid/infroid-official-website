@@ -1,6 +1,38 @@
-/* Homepage: the seal story, then one full-screen slide per product.
+/* The one page: the seal story, one full-screen slide per product, the products linking
+   up, the stewardship rings and the contact scene.
    Without JavaScript, or with reduced motion, everything below is an ordinary page.
    home.js adds .is-live to turn on the scroll-driven version. */
+
+/* Each scroll settles on a full scene. On touch screens that is the browser's own
+   snapping: home.js places one .stops marker per scene and adds .snap when every scene
+   fits the screen. With a mouse or trackpad home.js eases to the stop instead. */
+html.snap {
+ scroll-snap-type: y mandatory;
+ scroll-padding-top: 0;
+}
+
+.stops {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 1px;
+ height: 0;
+ pointer-events: none;
+}
+
+.stops i {
+ position: absolute;
+ left: 0;
+ width: 1px;
+ height: 1px;
+ scroll-snap-align: start;
+ scroll-snap-stop: always;
+}
+
+.page-anchor {
+ position: absolute;
+ top: 0;
+}
 
 .home .nav {
  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1), background var(--dur-base), border-color var(--dur-base);
@@ -178,8 +210,41 @@
 .story.is-live .story-text::after {
  content: "";
  display: block;
- height: 125vh;
- height: 125lvh;
+ height: 100vh;
+ height: 100lvh;
+}
+
+.scroll-cue {
+ display: none;
+}
+
+.story.is-live .scroll-cue {
+ position: absolute;
+ top: calc(100vh - 56px);
+ top: calc(100svh - 56px);
+ left: max(20px, calc((100vw - var(--container)) / 2));
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ color: var(--fg-subtle);
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 500;
+}
+
+.scroll-cue::after {
+ content: "";
+ width: 40px;
+ height: 5px;
+ background: var(--blue);
+ transform-origin: left;
+ animation: cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes cue {
+ 0% { transform: scaleX(0); }
+ 55% { transform: scaleX(1); opacity: 1; }
+ 100% { transform: scaleX(1); opacity: 0; }
 }
 
 .story.is-live {
@@ -323,22 +388,14 @@
 }
 
 .slide-copy h4 {
- max-width: 20em;
- margin-bottom: 12px;
+ max-width: 16em;
+ margin-bottom: 28px;
  color: var(--fg);
- font-size: clamp(20px, 2vw, 30px);
+ font-size: clamp(22px, 2.5vw, 38px);
  font-weight: 600;
- letter-spacing: -0.028em;
- line-height: 1.2;
+ letter-spacing: -0.032em;
+ line-height: 1.15;
  text-wrap: balance;
-}
-
-.slide-copy p {
- max-width: 50ch;
- margin-bottom: 26px;
- color: var(--fg-muted);
- font-size: 17px;
- text-wrap: pretty;
 }
 
 .slide-screen {
@@ -423,8 +480,443 @@
  color: #4db5f5;
 }
 
+/* The loop: home.js turns each product screen into four steps around a ring, shown one
+   at a time. The plain list above is what shows without it. */
+.loop-ring,
+.loop-text,
+.loop-steps {
+ display: none;
+}
+
+.deck.is-live .slide-screen {
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr);
+ align-items: center;
+}
+
+.deck.is-live .slide-screen header {
+ grid-column: 1 / -1;
+}
+
+.deck.is-live .slide-screen ol,
+.deck.is-live .slide-result {
+ display: none;
+}
+
+.deck.is-live .loop-ring {
+ display: block;
+ width: clamp(112px, 21vh, 200px);
+ margin: 26px 4px 26px 30px;
+}
+
+.loop-ring svg {
+ display: block;
+ width: 100%;
+ overflow: visible;
+}
+
+.loop-track {
+ fill: none;
+ stroke: rgba(255, 255, 255, 0.14);
+ stroke-width: 2;
+}
+
+.loop-trace {
+ fill: none;
+ stroke: var(--blue);
+ stroke-width: 3.4;
+ stroke-linecap: round;
+ stroke-dasharray: 1;
+ stroke-dashoffset: 1;
+ transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.loop-dot {
+ fill: #0f1114;
+ stroke: rgba(255, 255, 255, 0.34);
+ stroke-width: 2;
+ transition: fill 300ms 500ms, stroke 300ms 500ms;
+}
+
+.loop-dot.on {
+ fill: var(--blue);
+ stroke: var(--blue);
+}
+
+.loop-count {
+ fill: #f2f2ed;
+ font-size: 30px;
+ font-weight: 600;
+ letter-spacing: -0.04em;
+ text-anchor: middle;
+ transition: opacity 300ms;
+}
+
+.loop-check {
+ fill: none;
+ stroke: #4db5f5;
+ stroke-width: 6;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+ opacity: 0;
+ transform: scale(0.4);
+ transform-origin: 60px 60px;
+ transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1) 700ms, opacity 300ms 700ms;
+}
+
+.loop-ring.done .loop-count {
+ opacity: 0;
+}
+
+.loop-ring.done .loop-check {
+ opacity: 1;
+ transform: none;
+}
+
+.deck.is-live .loop-text {
+ display: block;
+ padding: 22px 30px 22px 24px;
+}
+
+.loop-text b {
+ display: block;
+ margin-bottom: 10px;
+ color: #4db5f5;
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 500;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+}
+
+.loop-text p {
+ min-height: 3.75em; /* three lines, so the screen never changes height */
+ font-size: clamp(18px, 1.75vw, 25px);
+ font-weight: 600;
+ letter-spacing: -0.025em;
+ line-height: 1.25;
+ text-wrap: balance;
+}
+
+.loop-text.swap > * {
+ animation: swap 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.loop-text.swap p {
+ animation-delay: 60ms;
+}
+
+@keyframes swap {
+ from { transform: translateY(10px); opacity: 0; }
+}
+
+.deck.is-live .loop-steps {
+ grid-column: 1 / -1;
+ display: flex;
+ border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loop-steps button {
+ flex: 1 1 0;
+ min-width: 0;
+ min-height: 46px;
+ padding: 0 6px;
+ border: 0;
+ background: none;
+ color: #8c96a2;
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 500;
+ white-space: nowrap;
+ cursor: pointer;
+ transition: color 300ms, box-shadow 300ms;
+}
+
+.loop-steps button + button {
+ border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loop-steps button:hover,
+.loop-steps button[aria-current="true"] {
+ color: #f2f2ed;
+}
+
+.loop-steps button[aria-current="true"] {
+ box-shadow: inset 0 3px 0 var(--blue);
+}
+
+.loop-steps button:focus-visible {
+ outline-offset: -4px;
+}
+
+.loop-steps .loop-done {
+ flex: 0 0 56px;
+}
+
+.loop-done svg {
+ width: 18px;
+ height: 18px;
+ vertical-align: middle;
+}
+
+.deck.is-live .slide:not(.solved) .loop-ring,
+.deck.is-live .slide:not(.solved) .loop-text {
+ opacity: 0.3;
+}
+
+.deck.is-live .loop-ring,
+.deck.is-live .loop-text {
+ transition: opacity 500ms;
+}
+
 .deck-rail {
  display: none;
+}
+
+/* ---------- 3. The products link up ---------- */
+
+.scene {
+ position: relative;
+}
+
+.compound {
+ padding: 96px max(20px, calc((100vw - var(--container)) / 2));
+ background: #080808;
+ color: #f2f2ed;
+}
+
+.compound h2 {
+ max-width: 12em;
+ font-size: clamp(34px, 4.6vw, 68px);
+ font-weight: 700;
+ letter-spacing: -0.045em;
+ line-height: 1.02;
+ text-wrap: balance;
+}
+
+.compound h2 span {
+ display: block;
+ color: #8c96a2;
+}
+
+.pairs {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+ gap: 32px 48px;
+ margin: 48px 0 40px;
+ list-style: none;
+}
+
+.pairs b {
+ display: block;
+ margin-bottom: 10px;
+ color: #4db5f5;
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 500;
+}
+
+.pairs span {
+ display: block;
+ font-size: 19px;
+ font-weight: 600;
+ letter-spacing: -0.02em;
+ line-height: 1.3;
+ text-wrap: balance;
+}
+
+.scene-note {
+ color: var(--fg-subtle);
+ font-family: var(--font-mono);
+ font-size: 12px;
+ line-height: 1.6;
+}
+
+.compound .scene-note {
+ color: #8c96a2;
+}
+
+.compound-map {
+ display: none;
+}
+
+/* ---------- 4. Stewardship rings, then the contact scene ---------- */
+
+.outro {
+ display: grid;
+ grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+ border-top: 1px solid var(--seam);
+ background: var(--bg);
+}
+
+.outro-stage {
+ position: relative;
+ grid-column: 2;
+ grid-row: 1;
+ min-height: 420px;
+ border-left: 1px solid var(--seam);
+}
+
+.outro-stage,
+.deck.is-live .outro {
+ background-color: var(--bg-higher);
+ background-image:
+  linear-gradient(var(--gridline) 1px, transparent 1px),
+  linear-gradient(90deg, var(--gridline) 1px, transparent 1px);
+ background-position: center;
+ background-size: 64px 64px;
+}
+
+.outro-mark {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ width: min(46%, 300px);
+ aspect-ratio: 1;
+ overflow: visible;
+ transform: translate(-50%, -50%);
+}
+
+.outro-mark text {
+ font-family: "Noto Sans Devanagari", sans-serif;
+ font-weight: 500;
+}
+
+.outro-mark .ring {
+ transform-origin: 60px 60px;
+ transition: opacity 300ms;
+}
+
+.outro[data-ring="blue"] .ring:not(.ring-blue),
+.outro[data-ring="yellow"] .ring:not(.ring-yellow),
+.outro[data-ring="red"] .ring:not(.ring-red) {
+ opacity: 0.22;
+}
+
+.outro-panel {
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ gap: 24px;
+ grid-column: 1;
+ grid-row: 1;
+ padding: 96px 48px 96px max(20px, calc((100vw - var(--container)) / 2));
+ background: var(--bg);
+}
+
+.outro h2 {
+ color: var(--fg);
+ font-size: clamp(34px, 4.2vw, 60px);
+ font-weight: 700;
+ letter-spacing: -0.04em;
+ line-height: 1.05;
+ text-wrap: balance;
+}
+
+.outro-panel > p:not(.scene-note),
+.outro-end > p {
+ max-width: 44ch;
+ color: var(--fg-muted);
+ font-size: clamp(17px, 1.35vw, 19px);
+ text-wrap: pretty;
+}
+
+.rings {
+ border-top: 1px solid var(--border);
+ list-style: none;
+}
+
+.rings li {
+ border-bottom: 1px solid var(--border);
+}
+
+.rings [data-ring="blue"] { --ring: #1d9bf0; }
+.rings [data-ring="yellow"] { --ring: #f5c518; }
+.rings [data-ring="red"] { --ring: #e12d39; }
+
+.rings button {
+ position: relative;
+ display: block;
+ width: 100%;
+ padding: 15px 0 15px 22px;
+ border: 0;
+ background: none;
+ color: var(--fg);
+ font: inherit;
+ text-align: left;
+ cursor: pointer;
+}
+
+.rings button::before {
+ content: "";
+ position: absolute;
+ top: 15px;
+ bottom: 15px;
+ left: 0;
+ width: 5px;
+ background: var(--ring);
+}
+
+.rings b {
+ display: block;
+ font-size: clamp(18px, 1.6vw, 22px);
+ font-weight: 600;
+ letter-spacing: -0.02em;
+ line-height: 1.25;
+}
+
+/* The one-line explanation opens for the principle being pointed at */
+.rings span {
+ display: block;
+ max-height: 0;
+ overflow: hidden;
+ color: var(--fg-muted);
+ font-size: 15px;
+ line-height: 1.5;
+ opacity: 0;
+ transition: max-height 400ms cubic-bezier(0.23, 1, 0.32, 1), opacity 300ms, margin 400ms;
+}
+
+.rings button:hover span,
+.rings button:focus span {
+ max-height: 4.5em;
+ margin-top: 6px;
+ opacity: 1;
+}
+
+.outro-end {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 24px;
+ grid-column: 1 / -1;
+ padding: 96px 20px 0;
+ border-top: 1px solid var(--seam);
+ background: var(--bg-higher);
+ text-align: center;
+}
+
+.outro-slot {
+ display: none;
+}
+
+.end-foot {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ align-self: stretch;
+ gap: 8px 24px;
+ margin: 72px -20px 0;
+ padding: 16px max(20px, calc((100vw - var(--container)) / 2));
+ border-top: 1px solid var(--seam);
+ background: var(--bg);
+ color: var(--fg-subtle);
+ font-family: var(--font-mono);
+ font-size: 12px;
+}
+
+.end-foot a {
+ color: var(--fg);
 }
 
 /* Phones hide their toolbar while scrolling, which makes the screen taller. Scroll
@@ -462,8 +954,8 @@
 /* Scroll-driven version. home.js uses it only when every product fits on one screen;
    otherwise the slides stay in normal flow. */
 .deck.is-live {
- height: calc((var(--slides) + 1.55) * 100vh);
- height: calc((var(--slides) + 1.55) * 100lvh);
+ height: calc((var(--scenes) + 1) * 100vh);
+ height: calc((var(--scenes) + 1) * 100lvh);
 }
 
 .deck.is-live .deck-anchor {
@@ -502,10 +994,23 @@
 }
 
 .deck.is-live .slide {
+ z-index: 2;
  padding-bottom: calc(88px + var(--bar));
  overflow: hidden;
  overflow: clip;
  transform: translate3d(100%, 0, 0);
+ transition: border-radius 400ms, box-shadow 400ms;
+}
+
+/* Zoomed out: every product page is a tile above the linking scene */
+.deck.is-mini .slide {
+ border-radius: 36px;
+ box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.22);
+ pointer-events: none;
+}
+
+.deck.is-mini .slide-edge {
+ opacity: 0;
 }
 
 .deck.is-live .slide.from-left {
@@ -548,41 +1053,6 @@
  opacity: 0;
  pointer-events: none;
 }
-
-.deck.is-live li::before,
-.deck.is-live .slide-result svg {
- transform: scale(0.4);
- opacity: 0.35;
- transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1), opacity 300ms;
-}
-
-.deck.is-live li::after {
- transform: scaleY(0);
- transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.deck.is-live li > *,
-.deck.is-live .slide-result span {
- opacity: 0.28;
- transition: opacity 500ms;
-}
-
-.deck.is-live .solved li::before,
-.deck.is-live .solved .slide-result svg,
-.deck.is-live .solved li::after {
- transform: none;
- opacity: 1;
-}
-
-.deck.is-live .solved li > *,
-.deck.is-live .solved .slide-result span {
- opacity: 1;
-}
-
-.deck.is-live .solved li::before,
-.deck.is-live .solved li > * { transition-delay: calc(var(--i) * 380ms); }
-.deck.is-live .solved li::after { transition-delay: calc(var(--i) * 380ms + 80ms); }
-.deck.is-live .solved .slide-result > * { transition-delay: 1520ms; }
 
 .deck.is-live .deck-rail {
  position: absolute;
@@ -708,12 +1178,6 @@
   margin-bottom: 8px;
  }
 
- .slide-copy p {
-  margin-bottom: 16px;
-  font-size: 15px;
-  line-height: 1.5;
- }
-
  .slide-screen header {
   padding: 10px 16px;
   font-size: 11px;
@@ -776,11 +1240,476 @@
   padding-top: 16px;
  }
 
- .deck.is-compact .slide-copy p {
+ .deck.is-compact .slide-screen header {
+  padding: 6px 16px;
+ }
+}
+
+/* ---------- Closing scenes on the pinned stage ---------- */
+
+.deck.is-live .scene {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ overflow: clip;
+}
+
+.deck.is-live .scene.off {
+ opacity: 0;
+ pointer-events: none;
+}
+
+.deck.is-live .compound {
+ z-index: 1;
+ padding: 0;
+}
+
+.deck.is-live .compound-copy {
+ position: absolute;
+ top: clamp(88px, 13vh, 132px);
+ right: 6vw;
+ left: 6vw;
+ display: grid;
+ grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+ align-items: start;
+ gap: 20px 64px;
+}
+
+.deck.is-live .compound h2 {
+ max-width: none;
+ font-size: clamp(26px, min(3.5vw, 6.4vh), 56px);
+}
+
+.deck.is-live .pairs {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ margin: 6px 0 0;
+}
+
+.deck.is-live .pairs li {
+ grid-area: 1 / 1;
+ opacity: 0;
+ transform: translateY(12px);
+ transition: opacity 300ms, transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.deck.is-live .pairs li.on {
+ opacity: 1;
+ transform: none;
+ transition-delay: 120ms;
+}
+
+.deck.is-live .pairs span {
+ font-size: clamp(18px, min(1.9vw, 3.4vh), 27px);
+ letter-spacing: -0.025em;
+ line-height: 1.22;
+}
+
+.pair-dots {
+ display: flex;
+ margin: 14px 0 10px -6px;
+}
+
+.pair-dots button {
+ width: 34px;
+ height: 30px;
+ padding: 0 6px;
+ border: 0;
+ background: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.26)) center / calc(100% - 12px) 3px no-repeat;
+ cursor: pointer;
+}
+
+.pair-dots button:hover {
+ background-image: linear-gradient(#f2f2ed, #f2f2ed);
+}
+
+.pair-dots button[aria-current="true"] {
+ background-image: linear-gradient(var(--blue), var(--blue));
+ background-size: calc(100% - 12px) 5px;
+}
+
+.deck.is-live .compound-copy > *,
+.deck.is-live .node span {
+ opacity: 0;
+ transform: translateY(24px);
+ transition: opacity 500ms, transform 800ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.deck.is-live .compound.lit .compound-copy > *,
+.deck.is-live .compound.lit .node span {
+ opacity: 1;
+ transform: none;
+}
+
+.deck.is-live .compound.lit .compound-detail {
+ transition-delay: 140ms;
+}
+
+.deck.is-live .compound-map {
+ position: absolute;
+ right: 6vw;
+ bottom: calc(clamp(36px, 8vh, 80px) + var(--bar));
+ left: 6vw;
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ column-gap: 4.5455%;
+}
+
+.links {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ overflow: visible;
+ pointer-events: none;
+}
+
+.link {
+ fill: none;
+ stroke: rgba(255, 255, 255, 0.3);
+ stroke-width: 1.5;
+ stroke-linecap: round;
+ stroke-dasharray: 1;
+ stroke-dashoffset: 1;
+ transition: stroke 400ms, stroke-width 400ms;
+}
+
+.link.on {
+ stroke: var(--blue);
+ stroke-width: 4;
+}
+
+.link-hit {
+ fill: none;
+ stroke: transparent;
+ stroke-width: 26;
+ pointer-events: stroke;
+ cursor: pointer;
+}
+
+.node {
+ display: block;
+ min-width: 0;
+ padding: 0;
+ border: 0;
+ background: none;
+ color: #8c96a2;
+ text-align: left;
+ cursor: pointer;
+}
+
+/* The tile itself is the product slide, scaled to sit exactly on this pad */
+.node i {
+ display: block;
+ aspect-ratio: var(--ratio, 1.6);
+ border-radius: 6px;
+ outline: 2px solid transparent;
+ outline-offset: 6px;
+ transition: outline-color 400ms;
+}
+
+.compound.lit .node.on i {
+ outline-color: var(--blue);
+}
+
+.compound.lit .node:hover i,
+.compound.lit .node:focus-visible i {
+ outline-color: #f2f2ed;
+}
+
+.node:focus-visible {
+ outline: 0;
+}
+
+.node span {
+ display: block;
+ overflow: hidden;
+ margin-top: 18px;
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 500;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ transition: color 400ms;
+}
+
+.node.on span,
+.node:hover span {
+ color: #f2f2ed;
+}
+
+.deck.is-live .outro {
+ z-index: 3;
+ display: block;
+ border-top: 0;
+}
+
+.deck.is-live .outro-stage {
+ position: absolute;
+ inset: 0;
+ min-height: 0;
+ border: 0;
+ background: none;
+}
+
+.deck.is-live .outro-mark {
+ top: calc(50% + 6px);
+ left: 72.73%;
+ width: min(19vw, 25vh, 260px);
+ will-change: transform;
+}
+
+.deck.is-live .outro-panel {
+ position: absolute;
+ top: 0;
+ bottom: 0;
+ left: 0;
+ width: 45.4545%;
+ padding: 64px 48px var(--bar) max(20px, calc((100vw - var(--container)) / 2));
+ border-right: 1px solid var(--seam);
+ will-change: transform;
+}
+
+.deck.is-live .outro-panel::after {
+ content: "";
+ position: absolute;
+ top: 22%;
+ right: -3px;
+ width: 5px;
+ height: 96px;
+ background: var(--blue);
+}
+
+.deck.is-live .outro-end {
+ position: absolute;
+ inset: 0;
+ justify-content: center;
+ padding: 64px 20px calc(64px + var(--bar));
+ border: 0;
+ background: none;
+ pointer-events: none;
+}
+
+.deck.is-live .outro.lit-b .outro-end {
+ pointer-events: auto;
+}
+
+.deck.is-live .outro-slot {
+ display: block;
+ flex: none;
+ width: clamp(84px, 17vh, 150px);
+ aspect-ratio: 1;
+ margin-bottom: 4px;
+}
+
+.deck.is-live .outro-end h2 {
+ font-size: clamp(38px, min(6vw, 9vh), 88px);
+ letter-spacing: -0.05em;
+ line-height: 1;
+}
+
+.deck.is-live .end-foot {
+ position: absolute;
+ right: 0;
+ bottom: var(--bar-now);
+ left: 0;
+ margin: 0;
+}
+
+.deck.is-live .outro-panel > *,
+.deck.is-live .outro-end > * {
+ opacity: 0;
+ transform: translateY(24px);
+ transition: opacity 500ms, transform 800ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.deck.is-live .outro.lit-a .outro-panel > *,
+.deck.is-live .outro.lit-b .outro-end > * {
+ opacity: 1;
+ transform: none;
+}
+
+.deck.is-live .outro.lit-a .outro-panel > :nth-child(2),
+.deck.is-live .outro.lit-b .outro-end > :nth-child(3) { transition-delay: 80ms; }
+.deck.is-live .outro.lit-a .outro-panel > :nth-child(3),
+.deck.is-live .outro.lit-b .outro-end > :nth-child(4) { transition-delay: 160ms; }
+.deck.is-live .outro.lit-a .outro-panel > :nth-child(4),
+.deck.is-live .outro.lit-b .outro-end > :nth-child(5) { transition-delay: 240ms; }
+
+@media (max-width: 820px) {
+ .story.is-live .scroll-cue,
+ .story.is-live .chapter .btn-ghost {
   display: none;
  }
 
- .deck.is-compact .slide-screen header {
-  padding: 6px 16px;
+ .slide-copy h4 {
+  margin-bottom: 16px;
+ }
+
+ .deck.is-live .loop-ring {
+  width: clamp(72px, 12vh, 104px);
+  margin: 16px 0 16px 16px;
+ }
+
+ .deck.is-live .loop-text {
+  padding: 14px 16px 14px 14px;
+ }
+
+ .loop-text b {
+  margin-bottom: 6px;
+  font-size: 11px;
+ }
+
+ .loop-text p {
+  font-size: 16px;
+ }
+
+ .loop-steps button {
+  min-height: 42px;
+  padding: 0 2px;
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
+ }
+
+ .loop-steps .loop-done {
+  flex-basis: 40px;
+ }
+
+ .deck.is-mini .slide {
+  border-radius: 28px;
+ }
+
+ .compound {
+  padding: 72px 20px;
+ }
+
+ .deck.is-live .compound-copy {
+  top: 88px;
+  right: 20px;
+  left: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+ }
+
+ .deck.is-live .compound h2 {
+  font-size: clamp(24px, 7.2vw, 40px);
+ }
+
+ .deck.is-live .pairs span {
+  min-height: 3.66em;
+ }
+
+ .deck.is-live .compound-map {
+  right: 5vw;
+  bottom: calc(28px + var(--bar));
+  left: 5vw;
+ }
+
+ .node span {
+  margin-top: 14px;
+  font-size: 9.5px;
+  letter-spacing: -0.03em;
+ }
+
+ .outro {
+  grid-template-columns: minmax(0, 1fr);
+ }
+
+ .outro-stage {
+  grid-column: 1;
+  min-height: 300px;
+  border-left: 0;
+  border-bottom: 1px solid var(--seam);
+  background-size: 48px 48px;
+ }
+
+ .outro-panel {
+  grid-row: 2;
+  gap: 18px;
+  padding: 48px 20px;
+ }
+
+ .outro h2 {
+  font-size: clamp(30px, 8.6vw, 40px);
+ }
+
+ .deck.is-live .outro {
+  background-size: 48px 48px;
+ }
+
+ .deck.is-live .outro-mark {
+  top: calc(20vh + 32px);
+  top: calc(20svh + 32px);
+  left: 50%;
+  width: min(27vw, 12.5vh);
+ }
+
+ .outro-panel > p:not(.scene-note),
+ .outro-end > p {
+  font-size: 15px;
+ }
+
+ .deck.is-live .outro-end {
+  gap: 18px;
+  padding: 56px 20px calc(72px + var(--bar));
+ }
+
+ .deck.is-live .outro-slot {
+  width: clamp(72px, 13vh, 120px);
+ }
+
+ .deck.is-live .outro-panel {
+  top: 40vh;
+  top: 40svh;
+  width: auto;
+  right: 0;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 22px 20px var(--bar);
+  border-top: 1px solid var(--seam);
+  border-right: 0;
+ }
+
+ .deck.is-live .outro-panel::after {
+  display: none;
+ }
+
+ .rings button {
+  padding: 11px 0 11px 18px;
+ }
+
+ .rings button::before {
+  top: 11px;
+  bottom: 11px;
+ }
+
+ .end-foot {
+  justify-content: center;
+ }
+}
+
+.deck.is-compact .compound .scene-note,
+.deck.is-compact .outro-panel > p:not(.scene-note),
+.deck.is-compact .outro-end > p {
+ display: none;
+}
+
+@media (max-width: 820px) {
+ .deck.is-compact .compound-copy {
+  top: 74px;
+  gap: 10px;
+ }
+
+ .deck.is-compact .compound h2 {
+  font-size: 22px;
+ }
+
+ .deck.is-compact .pairs span {
+  font-size: 16px;
+ }
+
+ .deck.is-compact .pair-dots {
+  margin-top: 6px;
  }
 }

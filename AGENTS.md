@@ -27,7 +27,7 @@ Each product must receive comparable narrative seriousness and retain its own us
 
 ## Portfolio Compounding
 
-The compounding narrative lives in `systems.html`.
+The compounding narrative lives in the "Systems" scene of the page (`#compound` in `index.html`).
 
 The key rule is:
 
@@ -58,27 +58,39 @@ The stewardship story exists to protect Infroid's ability to follow its product 
 
 ## Site Architecture
 
+The site is one page. Every scene is one full screen, and each scroll settles on the next scene.
+
 ```text
 /
-├── index.html              # Home / product doctrine
-├── products.html           # Product portfolio
-├── systems.html            # Compounding capabilities and product combinations
-├── contexthub.html         # ContextHub product page
-├── edp-assist.html         # EDP Assist product page
-├── easemydisease.html      # EaseMyDisease product page
-├── myfoodcraving.html      # MyFoodCraving product page
-├── about.html              # Purpose / product doctrine / stewardship
+├── index.html              # The whole site: story, products, systems, stewardship, contact
+├── products.html           # Redirect stub -> /#products
+├── systems.html            # Redirect stub -> /#compound
+├── about.html              # Redirect stub -> /#about
+├── contexthub.html         # Redirect stub -> /#contexthub
+├── edp-assist.html         # Redirect stub -> /#edp-assist
+├── easemydisease.html      # Redirect stub -> /#easemydisease
+├── myfoodcraving.html      # Redirect stub -> /#myfoodcraving
 ├── robots.txt
-├── sitemap.xml
+├── sitemap.xml             # Lists only the home page
 ├── CNAME                   # infroid.in
 └── assets/
     ├── css/styles.css      # Original site system
-    ├── css/portfolio.css   # Portfolio, product-detail and Systems additions
-    ├── css/home.css        # Homepage only: seal story and product slides
+    ├── css/portfolio.css   # Brand layer (also holds styles from the retired pages)
+    ├── css/home.css        # The page's scenes
     ├── js/script.js        # Theme, nav and copyright year
-    ├── js/home.js          # Homepage only: scroll-driven motion
+    ├── js/home.js          # Scroll-driven motion, stops and scene links
     └── images/
 ```
+
+Scenes, in order, with the address that opens each one:
+
+1. Seal story: hero plus four chapters (`#top`).
+2. Products: an intro line, then one slide per product (`#products`, `#contexthub`, `#edp-assist`, `#easemydisease`, `#myfoodcraving`).
+3. Systems: the product slides zoom out into a row of tiles and link up (`#compound`).
+4. Stewardship: the seal's three rings open, one per principle (`#about`).
+5. Contact and footer (`#contact`).
+
+Do not add pages. New content becomes a scene, or a detail that opens inside a scene. Keep text to one line per scene where possible. The redirect stubs exist only so old links keep working.
 
 ## Technology
 
@@ -143,10 +155,14 @@ The look follows the Infroid brand kit: paper, stone and ink with one blue accen
 - Type: Inter for headings and body, JetBrains Mono for labels, nav, buttons and URLs. Noto Sans Devanagari is loaded for the seal glyph only.
 - Structure: 1px ink hairlines separate sections, paper and stone alternate, and a short blue bar sits on a seam (hero, product strip, footer, page heroes, cards on hover).
 - Seal: the scalloped `इं` medallion is an inline SVG `<symbol id="infroid-seal">` at the top of every page's `<body>`. Use `<svg class="seal"><use href="#infroid-seal"></use></svg>`.
-- Home opening: a scroll story in which a dot closes into a loop, gathers three rings and becomes the seal. The seal then grows until its black fills the screen and the products begin.
-- Home products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure. To add one, copy a slide, alternate `from-right` / `from-left`, and add a button to `.deck-rail` (`home.js` counts the slides). Slides go full screen only when every product fits; on very short screens they stay in normal flow.
-- Home motion is progressive: without JavaScript or with reduced motion, the page is a normal scroll. Scrolling is never hijacked.
-- Interior heroes: paper left, seal on the stone grid right (`.hero-seal`). Lists use open hairline columns, not boxed cards ("Seal layer" at the end of `portfolio.css`).
+- Opening: a scroll story in which a dot closes into a loop, gathers three rings and becomes the seal. The seal then grows until its black fills the screen and the products begin.
+- Products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure: category, name, one-line promise, one button, and a dark screen. `home.js` turns the screen's four steps into a loop that plays one step at a time and closes on the result; the steps are buttons. To add a product, copy a slide, alternate `from-right` / `from-left`, add a button to `.deck-rail`, a `.node` to `.compound-map` and its pairs to `.pairs` (`home.js` counts the slides).
+- Systems: the slides themselves shrink into tiles in arrival order, arcs link every pair, and one combination shows at a time (it cycles until the visitor picks one).
+- Stewardship and contact: the tiles fold into a point, paper opens from it as a circle, the seal grows there and its three rings lift off, one per principle. For the contact scene the rings close and the seal moves up.
+- Every transition carries something from the last scene into the next. Keep that when adding a scene.
+- Stops: each scene has one resting scroll position. On touch screens the browser's scroll snapping settles on it; with a mouse or trackpad `home.js` eases to the next stop in the scroll direction. The visitor's scroll is never cancelled.
+- Motion is progressive: without JavaScript, with reduced motion, or on a screen too short to fit a scene, the page is a normal scroll with every word visible.
+- Stage layout: paper left, seal on the stone grid right; on phones the stage sits on top.
 - Brand overrides live in the "Infroid brand layer" at the end of `assets/css/portfolio.css`, which loads after `styles.css`.
 
 ## Theme System
@@ -177,11 +193,11 @@ Before publishing:
 
 1. Parse all HTML without structural errors.
 2. Check duplicate IDs.
-3. Verify local `.html` links and anchors resolve.
+3. Verify in-page anchors resolve and each redirect stub points at an existing scene.
 4. Validate `sitemap.xml` as XML.
 5. Parse `assets/css/portfolio.css` for CSS syntax errors.
 6. Test light and dark themes.
 7. Test mobile navigation.
-8. Check the company pages and all product pages at mobile and desktop widths.
+8. Step through every scene at mobile and desktop widths, and check the reduced-motion page.
 9. Confirm external product links use `target="_blank" rel="noopener"`.
 10. Run a browser/Lighthouse pass when the environment provides a usable browser runtime.
