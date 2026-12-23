@@ -163,10 +163,11 @@
             reset: function () { stop(); show(-1); },
             // Only the slide on screen announces its steps; a loop left mid-way jumps to its result.
             current: function (on) {
+                if (on !== speaking) {
+                    speaking = on;
+                    text.setAttribute('aria-live', on ? 'polite' : 'off');
+                }
                 if (!on && timer) { stop(); show(last); }
-                if (on === speaking) return;
-                speaking = on;
-                text.setAttribute('aria-live', on ? 'polite' : 'off');
             }
         };
     };
