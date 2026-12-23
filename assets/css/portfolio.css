@@ -1676,3 +1676,359 @@ body {
   font-size: clamp(34px, 10.5vw, 52px);
  }
 }
+
+/* ==========================================================================
+   Seal layer
+   Carries the homepage's structure to every page: a paper / stone split hero
+   with the seal on the blueprint grid, open hairline columns instead of boxed
+   cards, and ruled facts instead of a contact card.
+   ========================================================================== */
+
+.section,
+.manifesto,
+.reach-strip {
+ padding: clamp(72px, 9vw, 128px) 0;
+}
+
+.section-head {
+ display: grid;
+ grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+ align-items: end;
+ gap: 20px 64px;
+ margin-bottom: 56px;
+}
+
+.section-note,
+.section-head .rhs {
+ max-width: 54ch;
+ font-size: 17px;
+}
+
+.section-more {
+ margin-top: 40px;
+}
+
+/* ---------- Split hero with the seal ---------- */
+
+.page-hero,
+.prod-hero,
+.about-hero {
+ --split: 62%;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ min-height: min(640px, 82vh);
+ padding: 128px 0 72px;
+ background: var(--bg);
+}
+
+.page-hero::before,
+.prod-hero::before,
+.about-hero::before {
+ left: var(--split);
+ width: auto;
+ border-left: 1px solid var(--seam);
+ background-color: var(--bg-higher);
+ background-position: center;
+ background-size: 64px 64px;
+ -webkit-mask-image: none;
+ mask-image: none;
+}
+
+.page-hero::after,
+.prod-hero::after,
+.about-hero::after {
+ top: 26%;
+ bottom: auto;
+ left: calc(var(--split) - 2px);
+ width: 5px;
+ height: 96px;
+}
+
+.page-hero > .wrap > *,
+.prod-hero > .wrap > *,
+.about-hero > .wrap > * {
+ max-width: calc(var(--split) - 9%);
+}
+
+.hero-seal {
+ position: absolute;
+ top: calc(50% + 32px);
+ left: calc((100% + var(--split)) / 2);
+ width: min(24vw, 300px);
+ aspect-ratio: 1;
+ transform: translate(-50%, -50%);
+ pointer-events: none;
+}
+
+.hero-seal svg {
+ display: block;
+ width: 100%;
+ height: 100%;
+ animation: seal-in 1.1s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes seal-in {
+ from { opacity: 0; transform: scale(0.72) rotate(-40deg); }
+}
+
+/* Fact rows that sat inside the hero become a ruled strip under it */
+.hero-strip {
+ border-bottom: 1px solid var(--seam);
+ background: var(--bg);
+}
+
+.hero-strip .portfolio-jump,
+.hero-strip .about-meta {
+ margin-top: 0;
+ border: 0;
+}
+
+/* ---------- Open columns ---------- */
+
+.columns {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ border-top: 1px solid var(--seam);
+ list-style: none;
+}
+
+.columns li {
+ padding: 28px 32px 4px 0;
+}
+
+.columns li + li {
+ padding-left: 32px;
+ border-left: 1px solid var(--border);
+}
+
+.columns h3 {
+ margin-bottom: 8px;
+ color: var(--fg);
+ font-size: 20px;
+ font-weight: 600;
+ letter-spacing: -0.015em;
+ line-height: 1.3;
+}
+
+.columns p {
+ color: var(--fg-muted);
+}
+
+.portfolio-grid,
+.system-grid {
+ border: 0;
+ border-top: 1px solid var(--seam);
+}
+
+.portfolio-card,
+.system-card {
+ min-height: 0;
+ padding: 32px 40px 36px 0;
+ border: 0;
+ border-bottom: 1px solid var(--border);
+ background: transparent;
+}
+
+.portfolio-card:nth-child(even),
+.system-card:nth-child(even) {
+ padding-right: 0;
+ padding-left: 40px;
+ border-left: 1px solid var(--border);
+}
+
+.portfolio-card:hover {
+ background: transparent;
+}
+
+.portfolio-card::before {
+ top: -3px;
+ left: 0;
+ width: 44px;
+ height: 5px;
+ opacity: 1;
+ transform: scaleX(0);
+ transform-origin: left;
+ transition: transform 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.portfolio-card:nth-child(even)::before {
+ left: 40px;
+}
+
+.portfolio-card:hover::before {
+ transform: none;
+}
+
+.portfolio-card h3 {
+ margin: 14px 0 8px;
+ font-size: clamp(22px, 2vw, 28px);
+ line-height: 1.15;
+}
+
+.feature-grid {
+ border-top-color: var(--seam);
+ border-left: 0;
+}
+
+.feature-card:nth-child(3n) {
+ border-right: 0;
+}
+
+.feature-card:nth-child(3n + 1) {
+ padding-left: 0;
+}
+
+/* ---------- Contact: ruled facts ---------- */
+
+.reach-strip {
+ background: var(--bg);
+}
+
+.reach-grid {
+ grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+ align-items: end;
+}
+
+.reach-grid h2 {
+ margin-top: 0;
+ font-size: clamp(30px, 3.2vw, 44px);
+ letter-spacing: -0.03em;
+ line-height: 1.1;
+ text-wrap: balance;
+}
+
+.reach-card {
+ overflow: visible;
+ padding: 0;
+ border: 0;
+ border-top: 1px solid var(--seam);
+ border-radius: 0;
+ background: transparent;
+}
+
+.reach-card::before {
+ top: -3px;
+ left: 0;
+ width: 44px;
+}
+
+.reach-card .row,
+.reach-card .row:last-of-type {
+ flex-direction: row;
+ justify-content: space-between;
+ gap: 24px;
+ padding: 16px 0;
+ border-bottom: 1px solid var(--border);
+}
+
+.reach-card .v {
+ text-align: right;
+}
+
+.reach-card .actions {
+ margin-top: 24px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+}
+
+@media (max-width: 920px) {
+ .section-head,
+ .reach-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 36px;
+ }
+
+ .reach-grid {
+  gap: 36px;
+  margin-bottom: 0;
+ }
+
+ .page-hero,
+ .prod-hero,
+ .about-hero {
+  display: block;
+  min-height: 0;
+  padding: 64px 0 56px;
+ }
+
+ .page-hero::before,
+ .prod-hero::before,
+ .about-hero::before {
+  inset: 64px 0 auto;
+  width: auto;
+  height: 220px;
+  border-bottom: 1px solid var(--seam);
+  border-left: 0;
+  background-size: 48px 48px;
+ }
+
+ .page-hero::after,
+ .prod-hero::after,
+ .about-hero::after {
+  top: 281px;
+  left: 20px;
+  width: 96px;
+  height: 5px;
+ }
+
+ .page-hero > .wrap,
+ .prod-hero > .wrap,
+ .about-hero > .wrap {
+  padding-top: 264px;
+ }
+
+ .page-hero > .wrap > *,
+ .prod-hero > .wrap > *,
+ .about-hero > .wrap > * {
+  max-width: none;
+ }
+
+ .hero-seal {
+  top: 174px;
+  left: 50%;
+  width: 156px;
+ }
+}
+
+@media (max-width: 920px) {
+ .feature-card,
+ .feature-card:nth-child(n) {
+  min-height: 0;
+  padding: 26px 0;
+  border-right: 0;
+ }
+}
+
+@media (max-width: 820px) {
+ .columns {
+  grid-template-columns: minmax(0, 1fr);
+ }
+
+ .columns li,
+ .columns li + li {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  border-left: 0;
+ }
+
+ .portfolio-card,
+ .portfolio-card:nth-child(even),
+ .system-card,
+ .system-card:nth-child(even) {
+  padding: 26px 0;
+  border-left: 0;
+ }
+
+ .portfolio-card::before,
+ .portfolio-card:nth-child(even)::before {
+  left: 0;
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .hero-seal svg {
+  animation: none;
+ }
+}

@@ -74,7 +74,9 @@ The stewardship story exists to protect Infroid's ability to follow its product 
 └── assets/
     ├── css/styles.css      # Original site system
     ├── css/portfolio.css   # Portfolio, product-detail and Systems additions
+    ├── css/home.css        # Homepage only: seal story and product slides
     ├── js/script.js        # Theme, nav and copyright year
+    ├── js/home.js          # Homepage only: scroll-driven motion
     └── images/
 ```
 
@@ -141,7 +143,10 @@ The look follows the Infroid brand kit: paper, stone and ink with one blue accen
 - Type: Inter for headings and body, JetBrains Mono for labels, nav, buttons and URLs. Noto Sans Devanagari is loaded for the seal glyph only.
 - Structure: 1px ink hairlines separate sections, paper and stone alternate, and a short blue bar sits on a seam (hero, product strip, footer, page heroes, cards on hover).
 - Seal: the scalloped `इं` medallion is an inline SVG `<symbol id="infroid-seal">` at the top of every page's `<body>`. Use `<svg class="seal"><use href="#infroid-seal"></use></svg>`.
-- Home hero: paper left, stone grid with glass planes right (inline SVG, `assets/css/portfolio.css` `.hero-art`).
+- Home opening: a scroll story in which a dot closes into a loop, gathers three rings and becomes the seal. The seal then grows until its black fills the screen and the products begin.
+- Home products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure. To add one, copy a slide, alternate `from-right` / `from-left`, and add a button to `.deck-rail` (`home.js` counts the slides). Slides go full screen only when every product fits; on very short screens they stay in normal flow.
+- Home motion is progressive: without JavaScript or with reduced motion, the page is a normal scroll. Scrolling is never hijacked.
+- Interior heroes: paper left, seal on the stone grid right (`.hero-seal`). Lists use open hairline columns, not boxed cards ("Seal layer" at the end of `portfolio.css`).
 - Brand overrides live in the "Infroid brand layer" at the end of `assets/css/portfolio.css`, which loads after `styles.css`.
 
 ## Theme System
