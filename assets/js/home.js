@@ -189,7 +189,10 @@
         });
     };
 
+    let size = '';
+    const sizeNow = function () { return innerWidth + 'x' + screenHeight('svh'); };
     const measure = function () {
+        size = sizeNow();
         tall = screenHeight('lvh');
         layOut();
         // How much the seal must grow for its black to reach the furthest corner.
@@ -217,7 +220,8 @@
     story.classList.add('is-live');
     deck.classList.add('is-behind');
     addEventListener('scroll', wake, { passive: true });
-    addEventListener('resize', measure);
+    // A phone's toolbar sliding away also counts as a resize, but nothing needs laying out again.
+    addEventListener('resize', function () { if (sizeNow() === size) wake(); else measure(); });
     addEventListener('load', measure);
     if (document.fonts) document.fonts.ready.then(measure);
     measure();
