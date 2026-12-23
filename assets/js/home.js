@@ -120,13 +120,13 @@
         ring.appendChild(svg);
 
         const text = htmlEl('div', 'loop-text'), label = htmlEl('b'), line = htmlEl('p');
-        text.setAttribute('aria-live', 'polite');
+        text.setAttribute('aria-live', 'off');
         text.appendChild(label); text.appendChild(line);
 
         const bar = htmlEl('div', 'loop-steps');
         bar.setAttribute('role', 'group');
         bar.setAttribute('aria-label', 'Steps');
-        let timer = 0, at = -1;
+        let timer = 0, at = -1, speaking = false;
         const show = function (k) {
             at = k;
             const st = steps[Math.max(k, 0)];
@@ -158,7 +158,17 @@
         });
         screen.appendChild(ring); screen.appendChild(text); screen.appendChild(bar);
         show(-1);
-        return { play: play, reset: function () { stop(); show(-1); } };
+        return {
+            play: play,
+            reset: function () { stop(); show(-1); },
+            // Only the slide on screen announces its steps; a loop left mid-way jumps to its result.
+            current: function (on) {
+                if (!on && timer) { stop(); show(last); }
+                if (on === speaking) return;
+                speaking = on;
+                text.setAttribute('aria-live', on ? 'polite' : 'off');
+            }
+        };
     };
 
     const slides = Array.from(deck.querySelectorAll('.slide')).map(function (el) {
@@ -276,6 +286,7 @@
             s.parts.forEach(function (p) { p[0].style.transform = 'translate3d(' + s.dir * (1 - arrive) * p[1] * wide + 'vw,0,0)'; });
             if (!s.solved && arrive > 0.86) { s.solved = true; s.el.classList.add('solved'); s.loop.play(); }
             if (s.solved && arrive < 0.05) { s.solved = false; s.el.classList.remove('solved'); s.loop.reset(); }
+            s.loop.current(Math.round(x) === i + 1);
         });
         bar.style.transform = 'translateY(' + Math.max(1 - ramp(0.15, 0.8, x), ramp(N + 0.02, N + 0.5, x)) * 110 + '%)';
         bar.style.setProperty('--p', clamp(x / N, 0, 1));
@@ -361,6 +372,7 @@
     const measureScenes = function () {
         const st = deckStage.getBoundingClientRect();
         stageW = st.width;
+        map.style.setProperty('--tiles', N);
         map.style.setProperty('--ratio', stageW / tall);
         const box = map.getBoundingClientRect();
         const pads = nodeEls.map(function (n) { return n.firstElementChild.getBoundingClientRect(); });
@@ -447,7 +459,7 @@
     // One notch of a mouse wheel: glide straight to the next stop, without waiting for the pause.
     addEventListener('wheel', function (e) {
         wheeled = performance.now();
-        if (!live || touchFirst || e.ctrlKey || !stops.length) return;
+        if (!live || touchFirst || e.ctrlKey || !e.deltaY || !stops.length) return;
         const notch = e.deltaMode === 1 || (e.wheelDeltaY && e.wheelDeltaY % 120 === 0 && Math.abs(e.deltaY) >= 50);
         if (!notch) return;
         const y = scrollY, down = e.deltaY > 0;
@@ -474,9 +486,14 @@
     };
     const go = function (id, smooth) {
         if (!live || !(id in places)) return false;
+        if (smooth) pending = ''; // the visitor chose a scene: the link that opened the page no longer applies
         scrollTo({ top: stops[places[id]], behavior: smooth ? 'smooth' : 'instant' });
         return true;
     };
+    // What a link to each scene hands the keyboard focus to.
+    const targets = { top: story, story: story, products: intro, compound: compound, systems: compound, about: panel, contact: end };
+    slides.forEach(function (s) { targets[s.el.id] = s.el; });
+    Object.keys(targets).forEach(function (id) { targets[id].tabIndex = -1; targets[id].dataset.scene = ''; });
 
     let size = '';
     const sizeNow = function () { return innerWidth + 'x' + screenHeight('svh'); };
@@ -506,12 +523,14 @@
     bring(compound, 'compound', N + 1); bring(panel, 'about', N + 2); bring(end, 'contact', N + 3);
     document.addEventListener('click', function (e) {
         const a = e.target.closest('a[href^="#"]');
-        if (!a || !go(a.getAttribute('href').slice(1), true)) return;
+        const id = a ? a.getAttribute('href').slice(1) : '';
+        if (!a || !go(id, true)) return;
         e.preventDefault();
+        targets[id].focus({ preventScroll: true });
         history.replaceState(null, '', a.getAttribute('href') === '#top' ? location.pathname + location.search : a.getAttribute('href'));
     });
     addEventListener('hashchange', function () { go(location.hash.slice(1), false); });
-    ['wheel', 'touchstart', 'keydown'].forEach(function (type) {
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) {
         addEventListener(type, function () { pending = ''; }, { passive: true, once: true });
     });
 

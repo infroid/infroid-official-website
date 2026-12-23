@@ -398,6 +398,16 @@ html.snap {
  text-wrap: balance;
 }
 
+/* Boundary notices for the health and food products. Keep them on every screen size. */
+.slide-note {
+ max-width: 46ch;
+ margin-top: 16px;
+ color: var(--fg-subtle);
+ font-family: var(--font-mono);
+ font-size: 12px;
+ line-height: 1.6;
+}
+
 .slide-screen {
  border-radius: 12px;
  background: #0f1114;
@@ -1351,8 +1361,14 @@ html.snap {
  bottom: calc(clamp(36px, 8vh, 80px) + var(--bar));
  left: 6vw;
  display: grid;
- grid-template-columns: repeat(4, minmax(0, 1fr));
+ grid-template-columns: repeat(var(--tiles, 4), minmax(0, 1fr)); /* home.js sets --tiles: one row, however many products */
  column-gap: 4.5455%;
+}
+
+/* A scene that a link jumps to takes focus, so Tab carries on from there. No ring: the
+   whole screen is the target. */
+[data-scene]:focus {
+ outline: 0;
 }
 
 .links {
@@ -1545,6 +1561,11 @@ html.snap {
 
  .slide-copy h4 {
   margin-bottom: 16px;
+ }
+
+ .slide-note {
+  margin-top: 10px;
+  font-size: 11px;
  }
 
  .deck.is-live .loop-ring {

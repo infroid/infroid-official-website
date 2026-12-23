@@ -156,7 +156,7 @@ The look follows the Infroid brand kit: paper, stone and ink with one blue accen
 - Structure: 1px ink hairlines separate sections, paper and stone alternate, and a short blue bar sits on a seam (hero, product strip, footer, page heroes, cards on hover).
 - Seal: the scalloped `इं` medallion is an inline SVG `<symbol id="infroid-seal">` at the top of every page's `<body>`. Use `<svg class="seal"><use href="#infroid-seal"></use></svg>`.
 - Opening: a scroll story in which a dot closes into a loop, gathers three rings and becomes the seal. The seal then grows until its black fills the screen and the products begin.
-- Products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure: category, name, one-line promise, one button, and a dark screen. `home.js` turns the screen's four steps into a loop that plays one step at a time and closes on the result; the steps are buttons. To add a product, copy a slide, alternate `from-right` / `from-left`, add a button to `.deck-rail`, a `.node` to `.compound-map` and its pairs to `.pairs` (`home.js` counts the slides).
+- Products: one full-screen slide per product, entering from the right, then the left, alternately. Every product uses the same slide structure: category, name, one-line promise, one button, and a dark screen. `home.js` turns the screen's four steps into a loop that plays one step at a time and closes on the result; the steps are buttons. To add a product, copy a slide, alternate `from-right` / `from-left`, add a button to `.deck-rail`, a `.node` to `.compound-map` and its pairs to `.pairs` (`home.js` counts the slides and keeps the tiles in one row). The EaseMyDisease and MyFoodCraving slides carry a one-line boundary notice (`.slide-note`); keep it.
 - Systems: the slides themselves shrink into tiles in arrival order, arcs link every pair, and one combination shows at a time (it cycles until the visitor picks one).
 - Stewardship and contact: the tiles fold into a point, paper opens from it as a circle, the seal grows there and its three rings lift off, one per principle. For the contact scene the rings close and the seal moves up.
 - Every transition carries something from the last scene into the next. Keep that when adding a scene.
@@ -193,7 +193,7 @@ Before publishing:
 
 1. Parse all HTML without structural errors.
 2. Check duplicate IDs.
-3. Verify in-page anchors resolve and each redirect stub points at an existing scene.
+3. Verify in-page anchors resolve and each redirect stub points at an existing scene (`products.html#<product>` must open that product).
 4. Validate `sitemap.xml` as XML.
 5. Parse `assets/css/portfolio.css` for CSS syntax errors.
 6. Test light and dark themes.
